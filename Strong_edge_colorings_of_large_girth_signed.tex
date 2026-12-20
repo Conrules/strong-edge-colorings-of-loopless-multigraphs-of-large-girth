@@ -1,0 +1,1253 @@
+% Compile with pdfLaTeX until all cross-references settle.
+% The diagrams and the bibliography are part of this source.
+% The arithmetic supplement is verify_girth.py (Python 3.10 or newer).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[width=157mm,top=26mm,bottom=26mm,headheight=16pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{newtxtext}
+\usepackage{mathtools,amsthm}
+\usepackage{newtxmath}
+\usepackage{microtype,booktabs,array,fancyhdr,needspace}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc,backgrounds,positioning}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{183D57}
+\definecolor{greenink}{HTML}{00645A}
+\definecolor{brownink}{HTML}{9D431E}
+\definecolor{running}{HTML}{485E6B}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=greenink,urlcolor=greenink,
+  bookmarksopen=true,bookmarksnumbered=true,bookmarksopenlevel=1]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={Strong edge colorings of loopless multigraphs of large girth},
+  pdfauthor={Chengshuo Qiao, Zhijun Lu, Qirui Ying},pdfsubject={The Erdős–Nešetřil bound at every maximum degree},
+  pdfkeywords={strong chromatic index, induced matching, girth, local lemma, greedy coloring}}
+\urlstyle{same}
+\newcommand{\PaperAuthors}{%
+  Chengshuo Qiao\textsuperscript{\textit{a},}\footnotemark,
+  Zhijun Lu\textsuperscript{\textit{a},}\footnotemark[1],
+  Qirui Ying\textsuperscript{\textit{a},}\footnotemark[1]}
+\newcommand{\PaperAffiliations}{\textsuperscript{a}\,School of Mathematics and Statistics, Shandong University, Weihai, 264209, Shandong, China}
+\newcommand{\PaperDate}{}
+\newcommand{\PaperTitle}{Strong edge colorings of loopless multigraphs\\[3pt]of large girth}
+\newcommand{\EN}{Erd\H{o}s--Ne\v{s}et\v{r}il}
+\newcommand{\sci}{\chi'_s}
+\newcommand{\Gzero}{38\,688}
+\newcommand{\Hzero}{19\,344}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\code}{\texttt{verify\_girth.py}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\!:\,#1}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Proofstep}[1]{\par\medskip\noindent\textit{#1.}\enspace}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\!:\,#1}}
+\newcommand{\iftxt}[2]{\ifx#1\empty\else #2\fi}
+\setlength{\parindent}{1.28em}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\textfloatsep}{14pt plus 4pt minus 2pt}
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\raggedbottom
+\widowpenalty=8500
+\clubpenalty=8500
+\displaywidowpenalty=8000
+\allowdisplaybreaks[1]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{running}Strong edge colorings and girth}
+\fancyhead[R]{\small\color{running}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\enspace#1}{}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\let\originalheadrule\headrule
+\renewcommand{\headrule}{{\color{running!50}\originalheadrule}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\begin{document}
+\thispagestyle{plain}
+\pdfbookmark[1]{Title and abstract}{title}
+\begin{center}
+{\LARGE\bfseries\PaperTitle\par}
+\iftxt{\PaperAuthors}{\vspace{9pt}{\large\PaperAuthors\par}}
+\iftxt{\PaperAffiliations}{\vspace{3pt}{\small\itshape\PaperAffiliations\par}}
+\iftxt{\PaperDate}{\vspace{4pt}{\small\PaperDate\par}}
+\end{center}
+\footnotetext{Chengshuo Qiao, Zhijun Lu and Qirui Ying contributed equally to this work.}
+\begin{abstract}
+We prove that every finite loopless multigraph of maximum degree $D$
+whose underlying simple graph has girth at least $\Gzero$ has a strong
+edge coloring with at most $D^2+\lfloor D/2\rfloor^2$ colors. The
+girth threshold is independent of both $D$ and the edge multiplicities.
+For $D\ge5$ we separate ordinary matchings and color their conflict
+graphs. The main probabilistic step gives five colors for graphs of
+maximum degree eight and four colors for graphs of maximum degree five
+at girth at least $\Hzero$. We analyze successive greedy independent
+sets on a regular tree and apply the local lemma to paths that could
+survive all rounds. An integer interval calculation certifies two
+probability bounds. For $D=4$ we give a separate structural proof.
+An exchange along a subgraph of maximum degree two provides disjoint
+sets of possible representatives for odd cycles. A local count in a
+critical graph then allows all chosen representatives to be colored
+simultaneously.
+\end{abstract}
+
+\noindent\textbf{Keywords.}\enspace Strong chromatic index, induced matching,
+independent transversal, greedy coloring, large girth.
+
+\section{Introduction}\label{sec:intro}
+
+A strong edge coloring partitions the edges of a graph into induced
+matchings. Two distinct edges \emph{conflict} if they share an endpoint
+or if some endpoint of one is adjacent to an endpoint of the other.
+For a finite loopless multigraph $G$, let $\sci(G)$ be the minimum
+number of colors in a strong edge coloring. Parallel edges count
+separately in the degree and must receive distinct colors. We write
+$g(G)$ for the girth of the underlying simple graph, with value
+$\infty$ for a forest. In particular, a pair of parallel edges does
+not impose a girth restriction.
+
+The \EN{} conjecture~\cite{Erdos,FGST} asks for the
+bound $\sci(G)\le K(D)$, where $D$ is the maximum degree and
+\begin{equation}\label{eq:target}
+ K(D)=D^2+\lfloor D/2\rfloor^2
+ =\begin{cases}
+ 5D^2/4 &\text{if $D$ is even},\\
+ (5D^2-2D+1)/4 &\text{if $D$ is odd}.
+ \end{cases}
+\end{equation}
+Our result gives a single sufficient girth condition for the same
+inequality at every degree, allowing parallel edges.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite loopless multigraph of maximum degree $D$.
+If $g(G)\ge\Gzero$, then $\sci(G)\le K(D)$.
+\end{theorem}
+
+For simple graphs, Andersen~\cite{Andersen} proved the ten-color bound
+at maximum degree three. Huang, Santana and Yu~\cite{HSY} proved an
+upper bound of 21 at maximum degree four, where the conjectured bound
+is 20. At large maximum degree, Mahdian~\cite{Mahdian} proved an
+$O(D^2/\log D)$ bound for $C_4$-free simple graphs. A recent preprint
+of Garcia, Lidick\'y and Methuku~\cite{GLM} proves the conjecture for
+simple graphs of sufficiently large maximum degree without a girth
+condition. The issue addressed here is uniformity over all maximum
+degrees under an explicit girth condition. Our proof is independent
+of asymptotic rounding theorems and uses no flag algebras.
+
+\subsection{Two different uses of girth}
+
+For a set $B$ of edges, write
+\[
+                        X_G(B)=L(G)^2[B].
+\]
+This is a simple graph on $B$. All edges of $G$ remain available as
+witnesses of conflict, including those outside $B$. We use
+$\chi(X_G(B))$ colors on $B$, with disjoint palettes for different
+sets in a partition.
+
+If $B$ is a matching, the conflict graph has maximum degree at most
+$2D-2$ and girth at least $g(G)/2$. A degree decomposition reduces
+its coloring to two small degree bounds.
+
+\begin{theorem}\label{thm:vertex}
+Let $H$ be a finite simple graph with $g(H)\ge\Hzero$.
+If $\Delta(H)\le5$, then $\chi(H)\le4$. If $\Delta(H)\le8$, then
+$\chi(H)\le5$.
+\end{theorem}
+
+To prove Theorem~\ref{thm:vertex}, we remove two or three independent
+sets and give the remaining forest two colors. The ordering within
+each round favors vertices with many neighbors still uncolored.
+The key probability concerns a vertex with two specified neighbors
+kept uncolored throughout. It controls the survival of an entire
+path. Sections~\ref{sec:tree}--\ref{sec:finite} derive and certify the
+bound. Section~\ref{sec:matching} applies it to $D\ge5$.
+
+At $D=4$ the matching argument would give $4\cdot5+1=21$.
+Instead we prove the following statement.
+\begin{proposition}\label{prop:quartic}
+Let $G$ be a finite simple graph with $\Delta(G)\le4$ and
+$g(G)\ge\Gzero$. For every subgraph $P$ of maximum degree at most
+two, the graph $X_G(E(P))$ is ten-colorable.
+\end{proposition}
+The conflict graph in Proposition~\ref{prop:quartic} can have triangles and
+four-vertex cliques even when $G$ is a tree. Sections~\ref{sec:move}
+and~\ref{sec:balls} use this local structure directly. A decomposition
+of $E(G)$ into two such subgraphs gives the twenty-color bound.
+Section~\ref{sec:finish} completes the proof, including the treatment
+of parallel edges at small degrees. The two routes can be read
+independently.
+
+\subsection{Tools}\label{sec:tools}
+
+We recall two standard facts. Haxell's independent transversal
+theorem~\cite{Haxell} gives an independent set meeting every part
+of a multipartite graph in exactly one vertex if the maximum degree
+is at most $d$ and every part has size at least $2d$ and is nonempty.
+In the symmetric Lov\'asz local lemma~\cite{EL}, events of probability
+at most $p$ can all be avoided if they have a dependency graph of
+maximum degree at most $b$ and $\mathrm e p(b+1)\le1$.
+
+We also record a useful form of Lov\'asz's decomposition
+lemma~\cite{Lovasz}. Given positive integers $t_1,\ldots,t_k$ of sum
+at least $\Delta(H)+1$, there is a partition $V_1,\ldots,V_k$
+with $\Delta(H[V_j])\le t_j-1$. Indeed, minimize
+$\sum_j (|E(H[V_j])|-t_j|V_j|)$. A vertex with at least $t_j$
+neighbors in its own part $V_j$ has fewer than $t_i$ neighbors in
+some other part $V_i$. Moving it decreases the sum.
+
+\section{Greedy independent sets on a tree}\label{sec:tree}
+
+Fix $(r,a)=(5,2)$ or $(8,3)$. We will work with $r$-regular graphs.
+A regular completion is given in Section~\ref{sec:finite}.
+Local algorithms on graphs of large girth have been studied, in
+particular, by Hoppen and Wormald~\cite{HW}. Here we need an
+exponentially small upper bound for a path event. We give the
+dependence estimate and the tree calculation in full.
+
+\subsection{The process and its range of dependence}
+
+Assign independent uniform random variables $U_i(x)$ in $[0,1]$ to
+all vertices $x$ and all rounds $1\le i\le a$. At the start of round
+$i$, let $m_i(x)$ be the number of neighbors of $x$ colored in earlier
+rounds. Process the uncolored vertices in increasing lexicographic
+order of
+\begin{equation}\label{eq:key}
+                             (m_i(x),U_i(x)).
+\end{equation}
+Give $x$ color $i$ if no neighbor already has color $i$. Otherwise
+leave $x$ uncolored for the next round. All vertices colored in a
+given round form an independent set. The values $m_i$ stay fixed
+during the round. In auxiliary versions of the process we can keep
+specified vertices permanently uncolored. Such vertices never make
+a choice and always count as uncolored neighbors.
+
+For a query asking whether $x$ takes color $i$, first determine its
+earlier status and the earlier statuses needed for its key. To
+compare with a neighbor $y$, we also need the earlier statuses of
+neighbors of $y$. Every query in an earlier round therefore moves
+by distance at most two. Within the current round we query only
+earlier neighbors, moving one edge and strictly decreasing the key.
+We may always query all such neighbors.
+
+\begin{lemma}\label{lem:chain}
+For a specified starting vertex, the probability that some branch
+of the recursive queries makes at least $l$ moves within rounds,
+summed over all rounds, is at most
+\begin{equation}\label{eq:chain}
+           (r+1)^{2(a-1)}\frac{(a(r+1)r)^l}{l!}.
+\end{equation}
+The bound allows all starting rounds and any fixed set of permanently
+uncolored vertices.
+\end{lemma}
+
+\begin{proof}
+Stop a branch at its $l$th move within a round. Classify the
+\emph{arrival} vertices of these moves by their round $i$ and first
+coordinate $m$ in~\eqref{eq:key}. The classes occur in a fixed
+nonincreasing order. Write $l_{i,m}$ for the class sizes, including
+zeros. There are at most $r$ choices per move within a round.
+Between rounds there are at most $(r+1)^2$ possible destinations,
+including the current vertex. Pad skipped rounds with empty segments
+and stationary transitions. This also accounts for a query that
+starts or ends before all the rounds have been used.
+
+In any one round all the arrival vertices are distinct. For a fixed
+candidate sequence with this property, the $U_i$ values within
+each class must be strictly decreasing. Discard every other
+restriction, including the conditions defining the first coordinates.
+The probability of the remaining order requirements is
+$\prod_{i,m}1/l_{i,m}!$, since the sets of random variables involved
+are disjoint. Summing over class sizes gives
+$(a(r+1))^l/l!$ by the multinomial theorem. Multiplying by the
+bounds for the choices of moves proves~\eqref{eq:chain}.
+\end{proof}
+
+This proof also justifies using the process on the infinite
+$r$-regular tree. One can first define the rounds inductively.
+Once the earlier rounds are fixed, a dependency in the new round
+follows decreasing keys. Almost surely there is no infinite sequence
+of such dependencies from any given vertex, by the same counting
+argument with a single round. The query tree has bounded branching,
+so it is finite almost surely. Countability gives this conclusion
+simultaneously for all queries.
+
+\subsection{The probability needed for a path}\label{sec:pathprob}
+
+Consider a root with one permanently uncolored parent and $n=r-1$
+ordinary children in the infinite regular tree. Put
+\[
+ c_i=\pr(\text{the root takes color }i),\qquad
+ v_i=1-\sum_{j<i}c_j .
+\]
+For $0\le m\le n$ and $0\le u\le1$, let $F_i(m,u)$ be the
+probability that the root takes color $i$ \emph{and} has key at most
+$(m,u)$ in that round. In particular this is a subdistribution
+function, with final value $c_i$.
+
+We can determine the first round in which the root succeeds by
+first keeping it permanently uncolored and recording the choices
+in the child branches. These records are independent. Run through
+the rounds, using the root's own random keys and the records to
+test whether an earlier neighbor blocks it. Until the first success,
+every earlier round agrees with the original process. Within the
+round being tested, the decisions preceding the root also agree,
+since its own decision cannot affect them. This comparison uses
+only the finite queries justified above. It avoids any independence
+assumption after conditioning on the root remaining uncolored.
+
+For $k\ge1$ define
+\begin{equation}\label{eq:W}
+ W_i(m,k)=\int_0^1
+       \left[c_i^k-\bigl(c_i-F_i(m,u)\bigr)^k\right]\dd u .
+\end{equation}
+This is the probability that $k$ specified children all take color
+$i$ in the recorded process and at least one precedes a test key
+$(m,U)$ with $U$ independent uniform. All children are compared
+with the same $U$, which is why the powers occur inside the integral.
+
+The computation will use $b=n$ and $b=n-1$. The latter corresponds
+to a root with two permanently uncolored neighbors. Initialize
+$A^{(b)}_1(0)=1$ and $A^{(b)}_1(j)=0$ for $j>0$. Set
+\begin{equation}\label{eq:A}
+ A^{(b)}_{i+1}(s)=
+ \sum_{\substack{m+k=s\\m\ge0,\ k\ge1}}
+ A^{(b)}_i(m)\binom{b-m}{k}\,W_i(m,k)
+ \qquad(0\le s\le b).
+\end{equation}
+
+\begin{lemma}\label{lem:ode}
+For $b=n$ the following equations determine the tree probabilities.
+\begin{align}
+ \frac{\partial F_i(m,u)}{\partial u}
+   &= A^{(n)}_i(m)\bigl(v_i-F_i(m,u)\bigr)^{n-m},
+                                                   \label{eq:ode}\\
+ F_i(0,0)&=0,\quad F_i(m+1,0)=F_i(m,1),\quad
+ c_i=F_i(n,1).                                     \label{eq:ic}
+\end{align}
+The middle equality applies for $0\le m<n$. With $b=r-2$ the
+probability $p_r$ that a root with two permanently uncolored neighbors
+survives all $a$ rounds is
+\begin{equation}\label{eq:pathprob}
+                 p_r=\sum_{m=0}^b A^{(b)}_{a+1}(m)v_{a+1}^{\,b-m}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the independent records choose disjoint sets of children assigned
+to successive rounds $1,\ldots,i-1$. Require each child in a chosen
+set to take the indicated color, and require that in every such round
+some member precede the test key of the root. Sum the probabilities
+of these requirements over assignments of $m$ children. The remaining
+children have no restrictions at this stage. This sum is the
+coefficient $A^{(b)}_i(m)$. Choosing $k$ more children in the next
+round accounts for the binomial coefficient in~\eqref{eq:A}. The
+new requirement uses independent child records and a fresh uniform
+variable at the root. This gives the factor~\eqref{eq:W}.
+
+Now specify that the remaining children took no earlier color and
+none precedes the root with color $i$ at key $(m,u)$. For each
+such child the probability is $v_i-F_i(m,u)$. With these additional
+restrictions the earlier sets are exactly the children colored
+in the respective rounds, so the assignments counted are disjoint
+and the first coordinates of the test keys are the actual counts.
+Integrating in the uniform key of the root gives~\eqref{eq:ode}
+and~\eqref{eq:ic}. In particular each segment has derivative between
+zero and one. For survival through all rounds, the unassigned children
+must remain uncolored, giving~\eqref{eq:pathprob}. The child's own
+branch has one fixed parent in both calculations.
+\end{proof}
+
+\subsection{A certificate for the two inequalities}\label{sec:certificate}
+
+\begin{lemma}\label{lem:interval}
+For the two parameter pairs in Theorem~\ref{thm:vertex},
+\[
+                              (r-1)p_r<79/100 .
+\]
+\end{lemma}
+
+\begin{proof}
+We give the interval algorithm and the enclosing values in
+Table~\ref{tab:intervals}. The supplement \code{} implements the
+calculation using integers. Put $N=4096$, $\delta=1/N$ and
+$Q=N\cdot10^{15}$. Endpoints are multiples of $1/Q$, rounded down
+for lower bounds and up for upper bounds.
+
+On a segment of~\eqref{eq:ode} write $A=A^{(n)}_i(m)$, $j=n-m$,
+$v=v_i$, and let $y$ be the value at the beginning of one grid
+interval. The derivative lies in $[0,1]$, so the value at the next
+grid point lies between
+\begin{equation}\label{eq:step}
+ y+\delta A(v-y-\delta)_+^j
+ \quad\text{and}\quad
+ y+\delta A(v-y)_+^j ,
+\end{equation}
+where $t_+=\max(t,0)$ and a zeroth power is one. On each segment
+we check $jA_{\rm upper}\le N$. Both maps in~\eqref{eq:step} are
+then nondecreasing in $y$ on $[0,1]$, as well as in $A$ and $v$.
+Use the three lower endpoints in the first map and the three upper
+endpoints in the second. Carry the last interval of one segment
+to the start of the next.
+
+For~\eqref{eq:W}, the function $c^k-(c-F)_+^k$ is nondecreasing
+in $c,F\ge0$. Use the lower endpoint for $c_i$ and the left grid
+values of the lower bounds for $F_i$ to form a lower sum. Use
+the upper endpoint for $c_i$ and the right grid values of the
+upper bounds for the upper sum. Equations~\eqref{eq:A}
+and~\eqref{eq:pathprob} use only sums and products of nonnegative
+quantities. In forming $v_i$ by subtraction, reverse the endpoints
+of the subtracted interval. The resulting enclosures prove the claim.
+\end{proof}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Outward bounds for the tree calculation. The last two rows
+use two permanently uncolored neighbors at the root.}
+\label{tab:intervals}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & $(r,a)=(5,2)$ & $(r,a)=(8,3)$\\
+\midrule
+$c_1$ & $[0.369869316,\,0.370075016]$ & $[0.276789673,\,0.277008604]$\\
+$c_2$ & $[0.343400856,\,0.344063348]$ & $[0.263763264,\,0.264458042]$\\
+$c_3$ & & $[0.239737816,\,0.241860739]$\\
+\midrule
+$p_r$ & $[0.144680239,\,0.145416884]$ & $[0.107931237,\,0.111102444]$\\
+$(r-1)p_r$ & $[0.578720958,\,0.581667535]$ & $[0.755518660,\,0.777717107]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{From the tree to finite graphs}\label{sec:finite}
+
+\subsection{A regular completion}
+
+We include the completion to make explicit why a calculation for a
+regular tree suffices for an upper bound on maximum degree. Suppose
+$\Delta(H)\le r$ and $g(H)\ge g$, where $g\ge3$ is a finite integer.
+Give a distinct symbol to every one of the $r-d_H(x)$ vacant positions
+at every vertex $x$. If there are no vacancies, we are done.
+
+Let $\mathcal W$ be the finite set of words of length less than $g$
+in these symbols with no two consecutive symbols equal, including
+the empty word. For each symbol $i$ define an involution on
+$\mathcal W$. Delete a terminal $i$ if present. Otherwise append $i$
+if the length permits, and fix the word in the remaining case.
+In the finite permutation group generated by these involutions,
+acting on the right, no nonempty reduced word of length less than
+$g$ is the identity. Its action on the empty word produces the
+word itself.
+
+Index copies of $H$ by the group elements. For a vacancy labeled $i$
+at $x$, connect the copy of $x$ indexed by $h$ with the one indexed
+by $hi$, inserting each undirected edge once. This gives a finite
+simple $r$-regular graph containing $H$. In any cycle using these new
+edges, their cyclically ordered labels multiply to the identity.
+Two successive equal labels would require a return to the very same
+vertex within one copy, or an immediate reversal. The first option
+already costs at least $g$ edges and the second is impossible in a
+cycle. Thus a cycle of length less than $g$ cannot use any new edge.
+The completion preserves the girth lower bound.
+
+\subsection{Testing a path with independent branches}
+
+Use the regular completion with $g=\Hzero$ and set
+\begin{equation}\label{eq:parameters}
+                  l=700,\qquad R=710,\qquad M=16\,000 .
+\end{equation}
+For a vertex, query its final status by the recursion from
+Section~\ref{sec:tree}. Stop and report an undetermined answer if
+any branch reaches $l$ moves within rounds. Otherwise return the
+exact status. This test reads only random variables within distance
+$R$, since $l+2a+2\le R$. By Lemma~\ref{lem:chain} the probability of
+an undetermined answer on the tree is at most
+\begin{equation}\label{eq:error}
+                        9^4\,216^{700}/700!<1/1000 .
+\end{equation}
+
+Fix an ordered simple path $P=x_0x_1\cdots x_{M+1}$. At each internal
+vertex $x_j$ run the test with its two path neighbors permanently
+uncolored. This test uses $x_j$ and the branches starting with its
+$r-2$ edges off the path. The depth-$R$ branches are trees, disjoint
+for distinct internal vertices, and they do not return to the path.
+Indeed, a repetition, an intersection, or an extra edge would give
+a cycle of length at most $M+1+2R+1<\Hzero$. No random variable at a
+permanently uncolored neighbor is needed. Figure~\ref{fig:tree}
+illustrates this separation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+  nodev/.style={circle,fill=ink,inner sep=1.8pt},
+  tedge/.style={greenink,line width=.65pt},font=\small]
+\foreach \j in {0,1,2}{
+ \begin{scope}[shift={({3.65*\j},0)}]
+ \fill[greenink!5,rounded corners=5pt] (-1.53,.19) rectangle (1.53,1.95);
+ \foreach \a in {-1,0,1}{
+    \draw[tedge] (0,0)--(\a,.78);
+    \foreach \b in {-.33,-.11,.11,.33}{
+       \draw[tedge] (\a,.78)--({\a+\b},1.34);
+    }
+    \fill[greenink] (\a,.78) circle (1.55pt);
+ }
+ \node[greenink] at (0,1.65) {$\cdots$};
+ \end{scope}
+}
+\draw[ink,line width=1.05pt] (-1.65,0)--(8.95,0);
+\foreach \x/\s in {0/{j-1},3.65/{j},7.3/{j+1}}{
+ \node[nodev] at (\x,0) {};
+ \node[below=4pt] at (\x,0) {$x_{\s}$};
+}
+\node[ink] at (-1.96,0) {$\cdots$};
+\node[ink] at (9.26,0) {$\cdots$};
+\end{tikzpicture}
+\caption{Three consecutive internal vertices for $r=5$. Each test
+uses its own vertex and the branches above it. The two path
+neighbors remain uncolored in that test. Only the first two
+generations of the off-path branches are drawn.}
+\label{fig:tree}
+\end{figure}
+
+Say that the test fails if it returns either uncolored or undetermined.
+Its probability of failure is at most
+\begin{equation}\label{eq:failure}
+                 p_r+1/1000 < \frac{4}{5(r-1)}
+\end{equation}
+by coupling its finite inputs to the regular tree and applying
+Lemma~\ref{lem:interval} and~\eqref{eq:error}.
+If the whole path survives the actual $a$ rounds, every internal
+test fails. In fact, in that outcome the two specified neighbors
+of each internal vertex really do remain uncolored. Freezing them
+does not alter any choice, as follows by induction through the
+rounds and the order within each round.
+
+\begin{proof}[Proof of Theorem~\ref{thm:vertex}]
+For $P$ as above let the bad event be failure of all $M$ internal
+tests. Their input variables are disjoint, so the probability is at
+most $[4/(5(r-1))]^M$. Join two events in a dependency graph when
+the distance between their paths is at most $2R$. For each path,
+the number of related paths including itself is at most
+\begin{equation}\label{eq:dependencies}
+                    (M+2)^2 r^{2R+2}(r-1)^M .
+\end{equation}
+Choose a point on the first path, a vertex within distance $2R$ of
+it, and the position of the latter on the second path. There are at
+most $r(r-1)^M$ ordered paths with a specified vertex at a specified
+position. One can build the two sides successively, avoiding an
+immediate reversal.
+
+The symmetric local lemma applies, since
+\[
+                 3(M+2)^2\,8^{2R+2}(4/5)^M<1 .
+\]
+The two integer comparisons here and in~\eqref{eq:error} are included
+in the verification program. With positive probability the remaining
+uncolored graph has no path of length $M+1$. Any cycle in it would
+have length at least $\Hzero>M+1$ and hence would contain such a
+path. We can therefore finish with two new colors on a forest.
+Restrict the coloring to the original graph.
+\end{proof}
+
+\section{Matching decompositions and degrees at least five}\label{sec:matching}
+
+\subsection{Moving the uncolored edges}
+
+We use the alternating cycles of Mkrtchyan and
+Steffen~\cite[Lemma 1 and Theorem 3]{MS}. We include an argument
+that specifies the color pairs at common vertices, since we will
+change the positions of all the uncolored edges at once.
+
+\begin{lemma}\label{lem:extra}
+Let $B$ be a finite loopless multigraph of maximum degree $b\ge2$
+with $g(B)\ge4b(b-1)$. Its edges can be partitioned into $b$ ordinary
+matchings and one induced matching. Empty sets are allowed.
+\end{lemma}
+
+\begin{proof}
+Take a partial proper edge coloring with $b$ colors that colors as
+many edges as possible. At each vertex, assign distinct missing
+colors to the incident uncolored edges. This can be done because
+there are at least as many missing colors as uncolored incidences.
+
+Let $e=vw$ be uncolored and let $\alpha,\beta$ be its assigned colors
+at $v,w$, respectively. The two endpoints have disjoint sets of
+missing colors. The alternating path in colors $\beta,\alpha$ from
+$v$ must end at $w$, for otherwise interchanging colors on the path
+would allow us to color $e$. This path has positive even length and
+together with $e$ forms a simple odd cycle $C_e$. On this cycle we
+can leave any one edge uncolored and alternate the two colors on
+the remaining path in either direction. No edge outside $C_e$
+uses either color at a vertex of $C_e$.
+
+\Proofstep{Compatibility at a common vertex}
+If the color pairs of two cycles have a common color $\gamma$ and
+the cycles meet at a vertex, the color must be present there.
+Otherwise both uncolored edges received the same assignment at
+that vertex. The unique incident edge colored $\gamma$ must
+therefore belong to both cycles. It remains to rule out a common
+edge.
+
+If the pairs coincide, a common edge puts both alternating paths
+in the same two-color component. They have the same endpoints,
+so the uncolored edges would have repeated assignments at those
+endpoints. In the remaining case, write the pairs as
+$\{\gamma,\mu\}$ and $\{\gamma,\nu\}$ with $\mu\ne\nu$.
+Start on the second path at the endpoint $w_0$ missing $\gamma$.
+Let $f=uv$ be the first common edge encountered, with $u$ reached
+first. It has color $\gamma$. The prefix from $w_0$ to $u$ starts
+and ends with color $\nu$. Except for $u$ it avoids the first cycle,
+since an earlier intersection would give an earlier common
+$\gamma$ edge or a repeated assignment at $w_0$.
+
+Move the uncolored position on the first cycle to $f$, choosing
+the alternating direction that leaves $\gamma$ missing at $u$.
+The prefix is unchanged and both its ends now miss $\gamma$.
+Swapping $\gamma$ and $\nu$ on it frees $\nu$ at $w_0$. The other
+endpoint of the second uncolored edge is outside the prefix and
+still misses $\nu$, since the first recoloring did not use $\nu$.
+We have gained a colored edge, a contradiction.
+
+\Proofstep{Simultaneous choice}
+The cycles are edge-disjoint and at any shared vertex their color
+pairs are disjoint. Make their edge sets the parts of a graph
+in which two edges from different parts are adjacent if they
+conflict in $B$. Its maximum degree is at most $2b(b-1)$.
+Indeed, from each endpoint one can follow at most $b-1$ other edges,
+each accounting for at most $b$ conflicts including itself. Every
+part has size at least $4b(b-1)$ by the girth assumption. Apply
+Haxell's theorem and move the uncolored position in each cycle to
+the chosen representative. Compatibility makes these changes
+simultaneously valid. The remaining uncolored edges are an induced
+matching.
+\end{proof}
+
+\subsection{Refining one matching}\label{sec:one}
+
+Let $M$ be an ordinary matching in the original multigraph $G$.
+In the simple graph $X_G(M)$ each edge of $M$ has at most
+$2D-2$ neighbors. On each side of the matching edge there are at most
+$D-1$ other neighboring vertices, each incident with at most one
+edge of $M$. A cycle of length $s$ in $X_G(M)$ uses $s$ disjoint
+matching edges. Choose a witness between each consecutive pair.
+If the underlying simple graph on their $2s$ endpoints were a
+forest, contracting the matching edges would still give a forest,
+contradicting the cycle. Thus
+\begin{equation}\label{eq:matchbounds}
+           \Delta(X_G(M))\le 2D-2,\qquad g(X_G(M))\ge g(G)/2.
+\end{equation}
+This argument also applies to a matching found inside a subgraph.
+The witnesses in~\eqref{eq:matchbounds} are always taken in $G$.
+
+Write $2D-1=9q+t$ with $0\le t\le8$. Use the decomposition lemma
+of Section~\ref{sec:tools} with $q$ parts of capacity 9 and, if
+$t>0$, one part of capacity $t$. Theorem~\ref{thm:vertex} applies
+to each part of capacity 9. For the remainder use the following
+bounds.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Capacity $t$ &0&1&2&3&4&5&6&7&8\\
+\midrule
+Colors $c(t)$ &0&1&2&3&3&4&4&5&5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three positive capacities use greedy coloring. For capacity
+4 use Brooks' theorem, since $K_4$ is absent. Capacities 5 and 6 use
+the four-color assertion of Theorem~\ref{thm:vertex}, and capacities
+7 and 8 use its five-color assertion. Consequently every ordinary
+matching can be strongly colored with at most
+\begin{equation}\label{eq:f}
+                             f(D)=5q+c(t)
+\end{equation}
+colors.
+
+\subsection{The color count}
+
+\begin{proposition}\label{prop:big}
+Theorem~\ref{thm:main} holds for every $D\ge5$.
+\end{proposition}
+\begin{proof}
+First let $5\le D\le96$. The inequality
+$4\cdot96\cdot95\le\Gzero$ permits us to apply Lemma~\ref{lem:extra}
+to $G$. The induced matching uses one additional color, giving
+$\sci(G)\le Df(D)+1$. Table~\ref{tab:degrees} shows the initial
+values. The integer check $Df(D)+1\le K(D)$ for $5\le D\le96$ is
+included in \code{}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The cost of refining the ordinary matchings at small degrees.}
+\label{tab:degrees}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+$D$&5&6&7&8&9&10&11&12&13\\
+\midrule
+$f(D)$&5&7&8&9&10&11&13&14&15\\
+$Df(D)+1$&26&43&57&73&91&111&144&169&196\\
+$K(D)$&29&45&58&80&97&125&146&180&205\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For larger $D$ we first split the edges into $\lceil D/2\rceil$
+subgraphs of maximum degree two. To do so, put $d=2\lceil D/2\rceil$,
+take two copies of $G$, and join each vertex to its counterpart by
+$d-d_G(v)$ parallel edges. Orient an Euler tour in each component
+of the resulting $d$-regular multigraph. Replace each directed edge
+by an edge from the left copy of its tail to the right copy of its
+head in a bipartite multigraph. The latter is $d/2$-regular, so
+Hall's theorem decomposes it into $d/2$ perfect matchings. Project
+back to obtain 2-factors and restrict them to the original copy of
+$G$. The added edges play no role in subsequent girth or conflict
+calculations.
+
+Group the subgraphs in batches of 48, with a possibly smaller final
+batch. There are $\lceil D/96\rceil$ batches, each of maximum degree
+at most 96, and the sum of the maximum degrees is at most $D+1$.
+Apply Lemma~\ref{lem:extra} within each batch of maximum degree at
+least two. Batches of smaller degree are already matchings.
+An induced matching in a batch is still an ordinary matching in
+$G$. Thus at most $D+1+\lceil D/96\rceil$ ordinary matchings suffice.
+
+For $D\ge97$, by~\eqref{eq:f},
+\[
+ f(D)\le5\left\lceil\frac{2D-1}{9}\right\rceil
+       \le\frac{10D+35}{9}.
+\]
+It follows that
+\[
+ \sci(G)\le
+ \left(\frac{97D}{96}+2\right)\frac{10D+35}{9}
+ \le\frac{5D^2-2D}{4}\le K(D).
+\]
+The middle inequality is equivalent to
+$110D^2-5747D-6720\ge0$, which holds at 97 and is increasing
+thereafter.
+\end{proof}
+
+\section{Degree four and exchanges on odd cycles}\label{sec:move}
+
+We now prove Proposition~\ref{prop:quartic}. Throughout this section
+and the next, $G$ is simple of maximum degree at most four, and
+$P$ is a subgraph of maximum degree at most two. Write
+\[
+                   X=X_G(E(P)),\qquad F=L(P).
+\]
+The graphs have the same vertex set. The edges of $F$ record only
+incidence in $P$, whereas $X$ records every conflict in $G$.
+We have $F\subseteq X$, $\Delta(F)\le2$ and $\Delta(X)\le12$.
+For the last bound, fix $x=uv\in E(P)$. Each of the at most three
+neighbors $w\ne v$ of $u$ accounts for at most two edges of $P$
+incident with $w$, including $uw$ when present. The other side
+contributes at most six more.
+
+\subsection{Reserving four colors}
+
+For $B\subseteq V(X)$ write $e(B)=|E(X[B])|$ and
+$d_B(x)=|N_X(x)\cap B|$. Choose $A$ maximizing $5|A|-e(A)$ and,
+subject to that, minimizing $|A|$. Put $Y=X-A$. Removing a vertex
+of internal degree at least five from $A$, or adding an outside
+vertex with at most four neighbors in $A$, contradicts the choice.
+Thus
+\begin{equation}\label{eq:Ares}
+   \Delta(X[A])\le4,\qquad d_A(x)\ge5\ (x\in V(Y)),\qquad
+   \Delta(Y)\le7 .
+\end{equation}
+We will move a set $S$ of vertices of $Y$ into $A$, leaving three
+bipartite graphs in $Y-S$. The difficulty is to four-color
+$X[A\cup S]$ for a single simultaneous choice of $S$.
+
+Partition $V(Y)$ into three parts $U_1,U_2,U_3$. Among all such
+partitions, minimize the following three quantities in the indicated
+lexicographic order.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item The total number of edges within the parts in $Y$.
+\item The total number of components of the three induced subgraphs
+      that are odd cycles.
+\item The total number of edges within the parts in $F$.
+\end{enumerate}
+Each part induces maximum degree at most two. Otherwise a vertex
+with at least three neighbors in its part would have at most two
+neighbors in one of the other parts, decreasing the first quantity
+after a move. Call an odd cycle component of a part an
+\emph{obstruction}.
+
+For a vertex $x$ of an obstruction, both other parts have at least
+two neighbors of $x$, and at least one has exactly two. Moving $x$
+to any part with exactly two such neighbors preserves the first
+minimum. The new partition thus still has internal maximum degree
+at most two. The original cycle becomes a path. No existing cycle
+in the destination can meet a new edge at $x$, since a vertex of
+that cycle would then have degree three. By the second minimum,
+an odd cycle through $x$ must be created. There is only one such
+component and every other obstruction stays in place.
+
+\begin{lemma}\label{lem:move}
+If an obstruction contains an edge $x_0x_1$ of $F$, the component
+of $F$ containing that edge is a cycle on vertices of $Y$. For any vertex of
+that $F$-cycle one can move the obstruction to a position containing
+the specified vertex. The moves preserve all three minima, change
+parts only on this $F$-cycle, and leave all other obstructions fixed.
+\end{lemma}
+\begin{proof}
+Move $x_1$ as above. It loses at least one internal $F$ edge, namely
+$x_0x_1$. By the third minimum it must gain at least as many.
+Since $\Delta(F)\le2$, it loses exactly one and gains exactly one.
+Its other $F$-neighbor $x_2$ lies in the destination part and
+$x_1x_2$ is on the new obstruction. The third quantity is unchanged.
+
+Repeat at $x_2$. Each step must use the other $F$-neighbor, so the
+result is an arbitrarily long walk in $F$ without immediate reversals.
+All visited vertices belong to $Y$. In a finite graph of maximum
+degree two the component must be a cycle and the walk visits every
+vertex of it. Stopping on the desired vertex proves the assertion.
+\end{proof}
+
+\subsection{Disjoint choices for simultaneous moves}
+
+For each initial obstruction $C$ form a set $B_C$. If $C$ contains
+an edge of $F$, choose one and take the entire vertex set of its
+$F$-cycle. Otherwise take $B_C=V(C)$.
+
+\begin{lemma}\label{lem:represent}
+The sets $B_C$ are pairwise disjoint. For any choice of one
+representative $s_C\in B_C$ per obstruction, the set
+$S=\{s_C\}$ satisfies $\chi(Y-S)\le6$. Moreover,
+\begin{equation}\label{eq:choices}
+       |B_C|\ge\Gzero/2,\qquad 5\le d_A(x)\le6\quad(x\in B_C).
+\end{equation}
+\end{lemma}
+\begin{proof}
+A chosen $F$-cycle cannot meet any other initial obstruction.
+Otherwise Lemma~\ref{lem:move} would allow us to put two different
+obstructions through the same vertex. Different components of $F$
+are disjoint, and so are the initial obstructions. This proves
+disjointness of the candidate sets.
+
+Perform the requested moves one obstruction at a time. Each
+operation changes parts only within its own candidate set. The
+chosen initial $F$ edges for all pending operations stay in place,
+and every obstruction already positioned stays fixed. After the
+moves, deleting the representatives breaks every odd cycle. Each
+part is now bipartite.
+
+A cycle of $F$ comes from a cycle in $P$, so the first type of set
+has size at least $\Gzero$. In the second type, any $F$ edge between
+vertices of $C$ would have to be on $C$, because the whole component
+in its part is a cycle. Thus the $P$ edges of $C$ form a matching.
+As in~\eqref{eq:matchbounds}, their endpoints cannot induce a
+forest. This gives $2|C|\ge\Gzero$. Finally every candidate can be
+placed on an obstruction, at which time it has at least two
+neighbors in each of the three parts. Its degree in $Y$ is
+therefore at least six, giving~\eqref{eq:choices} by~\eqref{eq:Ares}.
+\end{proof}
+
+\subsection{Separation inside the four-color subgraph}
+
+Make an auxiliary multipartite graph $Z$ on the sets $B_C$. Join
+vertices from different sets when $X$ contains a path of length at
+most six between them whose internal vertices all belong to $A$.
+This includes paths of length one.
+
+\begin{lemma}\label{lem:separation}
+There is a choice of representatives $S$ such that distinct members
+are at distance at least seven in $X[A\cup S]$.
+\end{lemma}
+\begin{proof}
+For a candidate $x$, put $b=d_A(x)\in\{5,6\}$. Direct edges give at
+most $12-b$ neighbors in $Z$. Count the remaining paths as walks
+without immediate reversals, allowing repeated endpoints in the
+count. After a step from $A$ to $A$, let $T_j$ bound the number of
+possible terminal candidates if at most $j$ further steps inside
+$A$ are allowed before the final exit. We can take
+\begin{equation}\label{eq:branch-count}
+                           T_0=11,\qquad T_j=8+3T_{j-1}.
+\end{equation}
+Indeed, if $c\le3$ internal continuations are available then at
+most $11-c$ exits are possible. The bound $11-c+cT_{j-1}$ is
+largest at $c=3$. Immediately after the first step from $x$ into
+$A$, we have at most four internal continuations. Hence
+\[
+             d_Z(x)\le12-b+b(7+4T_3)=12-b+1611b\le9672 .
+\]
+Each set $B_C$ has size at least $19\,344=2\cdot9672$.
+Haxell's theorem gives an independent transversal. If the resulting
+$X[A\cup S]$ had a path of length at most six between two
+representatives, the subpath between two consecutive representatives
+would give an edge of $Z$ within the transversal.
+\end{proof}
+
+\section{A three-layer count in a critical graph}\label{sec:balls}
+
+Fix the representatives of Lemma~\ref{lem:separation}. Suppose
+$X[A\cup S]$ is not four-colorable. Let $J$ be a vertex-minimal
+\emph{induced} subgraph that is not four-colorable. Then $J$ is
+5-vertex-critical and $\delta(J)\ge4$. A subgraph-minimal
+non-four-colorable subgraph of $J$ must span $J$. Applying the
+Kostochka--Yancey bound~\cite{KY} to that subgraph yields
+$4|E(J)|\ge9|V(J)|-5$, or equivalently
+\begin{equation}\label{eq:KY}
+       n\le2\sum_{z\in V(J)}(d_J(z)-4)+5,\qquad n=|V(J)|.
+\end{equation}
+
+We have $2n\ge g(G)$ whenever $g(G)$ is finite, and no such $J$
+exists if $G$ is a forest. Indeed, if the endpoints of the $P$
+edges represented in $J$ induced a forest, every conflict witness
+would lie in that forest. Root each tree and successively remove a
+remaining selected edge with deepest lower endpoint. Every remaining
+edge conflicting with it is incident with its upper endpoint or
+the parent of that endpoint. These two vertices are incident with
+at most four selected edges in total, including the edge being
+removed. If the upper endpoint is a root, that vertex alone suffices.
+Greedy coloring in reverse order uses at most four colors.
+In particular,
+\begin{equation}\label{eq:largeJ}
+                               n>85 .
+\end{equation}
+
+Only members of $S_J=S\cap V(J)$ and their neighbors can have degree
+greater than four. Fix $x\in S_J$. Write $L_i$ for the vertices
+at distance exactly $i$ from $x$ in $J$, and put
+\[
+ d=d_J(x),\qquad h=|\{y\in L_1:d_J(y)=5\}|,\qquad
+ \epsilon_x=d-4+h .
+\]
+We have $4\le d\le6$ by~\eqref{eq:choices}, and every vertex of
+$L_1$ has degree four or five. Separation gives
+\begin{equation}\label{eq:excess}
+               \sum_{z\in V(J)}(d_J(z)-4)=\sum_{x\in S_J}\epsilon_x .
+\end{equation}
+We will use the fact that the balls of radius three about $S_J$
+are disjoint.
+
+\begin{lemma}\label{lem:ball}
+For each $x\in S_J$,
+\[
+                      1+|L_1|+|L_2|+|L_3|\ge2\epsilon_x+1 .
+\]
+\end{lemma}
+
+\begin{proof}
+View $x$ as a root edge of $G$, and give its two endpoints depth
+zero. Depth elsewhere is the distance in $G$ to the nearer endpoint.
+The $P$ edges represented through layer three and all their conflict
+witnesses lie within depth six. This neighborhood is a tree with
+the two root endpoints joined by $x$. An additional edge in a
+breadth-first exploration from the endpoints would give a cycle
+of length at most 14. We use the tree only to describe these layers
+of the induced graph $J$.
+
+\Proofstep{Branches of the first layer}
+Each edge represented in $L_1$ is incident with exactly one vertex
+of depth one. Partition $L_1$ by this vertex into \emph{branches}
+of one or two members. At an endpoint of $x$ there may be another
+$P$ edge in $J$ incident with that endpoint. Call it the \emph{central
+edge} of this side. It is adjacent in $J$ to all other members of
+$L_1$ on its side and to the central edge on the other side, if
+present. The only remaining adjacencies in $L_1$ are between the two
+members of a branch. There are at most three branches per side.
+Figure~\ref{fig:branches} shows a side with all three branches.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,inner sep=1pt,font=\small,
+  sel/.style={ink,line width=1.2pt},
+  connector/.style={gray!80!black,dashed,line width=.7pt}]
+\coordinate (u) at (0,0);
+\coordinate (v) at (2.15,0);
+\draw[greenink,line width=2pt] (u)--node[above=4pt]{$x$}(v);
+\draw[sel] (u)--node[above=4pt]{$p$}(-2,0)--node[above=4pt]{$q$}(-4,0);
+\foreach \y/\i in {1.32/1,-1.32/2}{
+ \draw[connector] (u)--(-2,\y);
+ \draw[sel] (-4,{\y+.38})--node[above=3pt]{$u_{\i}$}(-2,\y)
+             --node[below=3pt]{$v_{\i}$}(-4,{\y-.38});
+ \fill[ink] (-2,\y) circle(1.85pt);
+ \foreach \z in {-.38,.38} {\fill[ink] (-4,{\y+\z}) circle(1.65pt);}
+}
+\foreach \x in {-4,-2,0,2.15} {\fill[ink] (\x,0) circle(1.85pt);}
+\node[align=left,anchor=west,text=running] at (2.85,.48)
+   {First-layer branches\\[3pt]$\{p,q\}$,\quad $\{u_1,v_1\}$,\quad $\{u_2,v_2\}$};
+\node[anchor=west,text=running] at (2.85,-.54) {Central edge\quad $p$};
+\end{tikzpicture}
+\caption{One side of the root edge in $G$. Solid edges belong to
+$P$ and dashed edges witness conflicts. This drawing shows all
+available positions on the side. Only edges represented in $J$
+enter the layer count.}
+\label{fig:branches}
+\end{figure}
+
+For $y\in L_1$ put $i_y=|N_J(y)\cap L_1|$ and
+$a_y=d_J(y)-4\in\{0,1\}$. Its number of neighbors in $L_2$ is
+\[
+                            t_y=3+a_y-i_y.
+\]
+Those neighbors lie below the depth-one vertex of its branch.
+Indeed, no edge represented in $L_2$ is incident with a vertex
+of depth zero or one, by inducedness. It can meet or be joined
+to $y$ only within that branch of the rooted tree. The sets of
+second-layer vertices belonging to different branches are disjoint
+and nonadjacent. They also have no common neighbor in $L_3$.
+
+For each branch $B$ put $k_B=\max_{y\in B}t_y$. The branch accounts
+for at least $k_B$ second-layer vertices. If $k_B>0$, it also
+accounts for at least one third-layer vertex. Otherwise choose
+a deepest edge among its second-layer edges. All its neighbors in
+$J$ would be in the first two layers of that branch and, as in the
+forest argument, there would be at most three of them. This
+contradicts $\delta(J)\ge4$. With $w(0)=0$ and $w(k)=k+1$ for $k>0$,
+we obtain
+\begin{equation}\label{eq:ball}
+                 1+|L_1|+|L_2|+|L_3|\ge1+d+\sum_B w(k_B).
+\end{equation}
+
+\Proofstep{Counting the branches}
+Changing any one $a_y$ from zero to one increases the right side
+of~\eqref{eq:ball} by at most two and increases the required bound
+by exactly two. It thus suffices, apart from a possible equality
+case considered below, to calculate with all $a_y=1$. The inequality
+to check is then
+\begin{equation}\label{eq:branchgoal}
+                    \sum_B w\bigl(\max_{y\in B}(4-i_y)\bigr)
+                         \ge3d-8 .
+\end{equation}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Minimum contribution of one side of the root edge to the
+left side of~\eqref{eq:branchgoal}, for $m$ first-layer vertices
+on that side. A dash denotes an impossible size.}
+\label{tab:sides}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Central edges present & $m=0$&1&2&3&4&5&6\\
+\midrule
+None on this side &0&5&4&9&8&13&12\\
+Only on this side &---&5&4&6&7&6&---\\
+On both sides     &---&4&4&5&7&---&---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To verify Table~\ref{tab:sides}, a side with no central edge
+contributes five per singleton and four per pair. With a central
+edge, every other branch contributes four for a singleton or three
+for a pair. The branch of the central edge contributes four if it
+contains a second edge. A lone central edge contributes $w(5-m-b)$,
+where $b$ indicates the presence of the opposite central edge.
+A negative argument is impossible because $i_y\le4$. Splitting
+the remaining vertices into at most two singletons or pairs gives
+the last two rows.
+
+Adding the two sides gives at least seven for $d=4$ and at least
+ten for $d=6$. For $d=5$ the sum is at least seven except when all
+five vertices are on one side, comprising the central edge $p$ and
+two other pairs. In this exceptional shape the sum is six. The
+central edge has $a_p=1$, since it is adjacent to $x$ and four other
+vertices in $L_1$. If a vertex of one of the pairs has $a_y=0$,
+changing that value to one increases the branch contribution by
+at most one, recovering the missing unit. Thus the only possible
+failure has $d=h=5$ and equality in~\eqref{eq:ball}, with a ball
+of size 12.
+
+\Proofstep{The exceptional shape}
+Write the pairs as $u_i,v_i$ for $i=1,2$. Each pair has precisely
+two common second-layer neighbors $w_i,w'_i$ and its branch has a
+single third-layer vertex $z_i$. The second-layer vertices have
+degree four, since they have no neighbor in $S_J$. They must be
+adjacent to each other within each pair and both must see $z_i$.
+This accounts for all edges incident with the first two layers
+and $x$. The adjacencies are shown in Figure~\ref{fig:exception}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  pair/.style={rounded corners=2pt,minimum height=22pt,minimum width=39pt,inner sep=2pt,
+               draw=ink!85,fill=ink!6,text=ink},
+  altpair/.style={pair,draw=greenink!85,fill=greenink!7,text=greenink},
+  solo/.style={draw=running,fill=white,circle,minimum size=20pt,inner sep=1pt}]
+\node[solo] (v0) at (-5.7,0) {$z_1$};
+\node[pair] (v1) at (-4.06,0) {$w_1,w'_1$};
+\node[altpair] (v2) at (-2.03,0) {$u_1,v_1$};
+\node[pair] (v3) at (0,0) {$x,p$};
+\node[altpair] (v4) at (2.03,0) {$u_2,v_2$};
+\node[pair] (v5) at (4.06,0) {$w_2,w'_2$};
+\node[solo] (v6) at (5.7,0) {$z_2$};
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5,5/6}
+  {\draw[semithick,running] (v\a)--(v\b);}
+\foreach \idx in {1,3,5}{\node[below=1mm of v\idx,text=ink] {$\{a,b\}$};}
+\foreach \idx in {2,4}{\node[below=1mm of v\idx,text=greenink] {$\{c,d\}$};}
+\end{tikzpicture}
+\caption{The exceptional ball in $J$. Each box denotes two adjacent
+vertices. A line between consecutive groups denotes all edges
+between them. The pair $\{a,b\}$ avoids the colors on $z_1,z_2$,
+and $\{c,d\}$ consists of the other two colors.}
+\label{fig:exception}
+\end{figure}
+
+Delete $x,L_1,L_2$ and four-color the remainder by vertex
+criticality. Choose two colors avoiding the colors of both $z_1$
+and $z_2$. Use the chosen pair on $x,p$ and again on each
+$w_i,w'_i$. Use the complementary pair on each $u_i,v_i$.
+This extends the coloring to $J$, a contradiction. The lemma follows.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:quartic}]
+The disjoint balls in Lemma~\ref{lem:ball}, together
+with~\eqref{eq:KY} and~\eqref{eq:excess}, give
+\[
+        2\sum_{x\in S_J}\epsilon_x+|S_J|
+             \le n\le 2\sum_{x\in S_J}\epsilon_x+5 .
+\]
+Consequently $|S_J|\le5$. Since $\epsilon_x\le8$ we have $n\le85$,
+contrary to~\eqref{eq:largeJ}. This proves that $X[A\cup S]$ is
+four-colorable. The remaining graph $Y-S$ uses six colors by
+Lemma~\ref{lem:represent}.
+\end{proof}
+
+\section{Completion of the proof}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:big} deals with all $D\ge5$. At $D=4$,
+first pass to the underlying simple graph. The Euler orientation
+construction in the proof of Proposition~\ref{prop:big}, with
+completion degree four, partitions its edges into two subgraphs
+of maximum degree at most two. Apply Proposition~\ref{prop:quartic}
+to each, with disjoint palettes of ten colors. For $D=3$ use
+Andersen's theorem~\cite{Andersen} on the underlying simple graph.
+
+In both cases color one representative per parallel class in this
+way. The closed conflict neighborhood of an edge of multiplicity
+$m\ge2$ has size at most
+\begin{equation}\label{eq:parallel}
+              2D-m+(D-1)(2D-2m)=2D^2-(2D-1)m .
+\end{equation}
+At most $2D-m$ edges are incident with its two endpoints. There
+are at most $2D-2m$ incidences from them to outside vertices,
+each accounting for at most $D-1$ further edges.
+The bound in~\eqref{eq:parallel} is at most 18 for $D=4$ and
+at most eight for $D=3$. The additional copies can therefore be
+colored greedily. Adding them changes no adjacency of the
+underlying simple graph. When $D=2$, each edge has at most four
+other conflicting edges and five colors suffice. The cases
+$D\le1$ are immediate.
+\end{proof}
+
+The two uses of the girth bound have different origins. In
+Section~\ref{sec:finite} it ensures disjoint tree neighborhoods
+along a path. For degree four, the largest requirement comes from
+selecting one representative in each candidate set in
+Lemma~\ref{lem:separation}. The constant in Theorem~\ref{thm:main}
+is a sufficient threshold. Removing the girth hypothesis would
+require, in particular, a way to treat overlapping short cycles
+in the conflict graphs of matchings and small candidate sets in
+the degree-four argument.
+
+\subsection*{Verification and reproducibility}
+\phantomsection\addcontentsline{toc}{subsection}{Verification and reproducibility}
+The accompanying file \code{} uses only the Python standard library.
+Run the following command in its directory with Python 3.10 or later.
+\begin{center}
+\texttt{python -I -B verify\_girth.py}
+\end{center}
+The program checks the directed interval computations of
+Section~\ref{sec:certificate}, the integer comparisons for the local
+lemma and the degree counts in Section~\ref{sec:matching}. It also
+reproduces the small table of branch contributions in
+Section~\ref{sec:balls}. The arguments identifying the probability
+space, the allowed moves and the resulting graph structures are
+given in the text. The computation uses no sampling. A successful
+run ends with \texttt{PASS}.
+
+A separate diagnostic, \texttt{check\_integrals.py}, evaluates the
+same probabilities by solving each segment of~\eqref{eq:ode} in
+closed form and expanding the coefficients by the multinomial
+theorem. For example, with $z=v_i-F_i$, one has $z'=-Az^j$.
+For $A>0$ the moment of order $h$ over this segment equals
+$A^{-1}\int_{z(1)}^{z(0)} t^{h-j}\dd t$. These moments evaluate
+the integrals in~\eqref{eq:W}. This numerical cross-check is
+independent of the grid procedure. Only the outward interval
+bounds enter the proof.
+
+\subsection*{Declaration on the Use of Generative AI}
+This work was carried out with the assistance of ChatGPT, which was used to explore possible proof strategies and perform some calculations. It was also used to improve the organization and clarity of the manuscript and to address potential inconsistencies or gaps.
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{References}
+\markboth{References}{References}
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{4pt}
+\bibitem{Andersen}
+L.~D.~Andersen, \emph{The strong chromatic index of a cubic graph is
+at most 10}, Discrete Math. \textbf{108} (1992), 231--252.
+\href{https://www.sciencedirect.com/science/article/pii/0012365X92906789}{Publisher's version}.
+
+\bibitem{Erdos}
+P.~Erd\H{o}s, \emph{Problems and results in combinatorial analysis
+and graph theory}, Discrete Math. \textbf{72} (1988), 81--92.
+\href{https://www.renyi.hu/~p_erdos/1988-27.pdf}{Author's copy}.
+
+\bibitem{EL}
+P.~Erd\H{o}s and L.~Lov\'asz, \emph{Problems and results on
+3-chromatic hypergraphs and some related questions}, in
+\emph{Infinite and Finite Sets}, Colloq. Math. Soc. J\'anos Bolyai
+\textbf{10}, North-Holland, 1975, 609--627.
+
+\bibitem{FGST}
+R.~J.~Faudree, R.~H.~Schelp, A.~Gy\'arf\'as and Zs.~Tuza,
+\emph{The strong chromatic index of graphs},
+Ars Combin. \textbf{29B} (1990), 205--211.
+\href{https://www.renyi.hu/~gyarfas/Cikkek/52_FaudreeSchelpGyarfasTuza_TheStrongChromaticIindexOfGraphs.pdf}{Author's copy}.
+
+\bibitem{GLM}
+R.~I.~Garcia, B.~Lidick\'y and A.~Methuku,
+\emph{A proof of the \EN{} conjecture for large $\Delta$},
+preprint, 2026, \href{https://hexagonmath.org/pdf/2612.03776v1}{Hexagon 2612.03776v1}.
+
+\bibitem{Haxell}
+P.~E.~Haxell, \emph{A note on vertex list colouring},
+Combin. Probab. Comput. \textbf{10} (2001), 345--347.
+
+\bibitem{HW}
+C.~Hoppen and N.~Wormald,
+\emph{Local algorithms, regular graphs of large girth, and random
+regular graphs}, \arxiv{1308.0266}.
+
+\bibitem{HSY}
+M.~Huang, M.~Santana and G.~Yu,
+\emph{Strong chromatic index of graphs with maximum degree four},
+Electron. J. Combin. \textbf{25} (2018), P3.31.
+\arxiv{1806.07012}.
+
+\bibitem{KY}
+A.~Kostochka and M.~Yancey,
+\emph{Ore's conjecture on color-critical graphs is almost true},
+J. Combin. Theory Ser. B \textbf{109} (2014), 73--101.
+\doi{10.1016/j.jctb.2014.05.002}.
+
+\bibitem{Lovasz}
+L.~Lov\'asz, \emph{On decomposition of graphs},
+Studia Sci. Math. Hungar. \textbf{1} (1966), 237--238.
+
+\bibitem{Mahdian}
+M.~Mahdian, \emph{The strong chromatic index of $C_4$-free graphs},
+Random Structures Algorithms \textbf{17} (2000), 357--375.
+\href{https://research.google/pubs/the-strong-chromatic-index-of-c4-free-graphs/}{Publication record}.
+
+\bibitem{MS}
+V.~V.~Mkrtchyan and E.~Steffen,
+\emph{Maximum $\Delta$-edge-colorable subgraphs of class II graphs},
+\arxiv{1002.0783}.
+\end{thebibliography}
+\end{document}
+

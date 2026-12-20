@@ -1,0 +1,5 @@
+# Strong edge colorings of loopless multigraphs of large girth
+
+## Abstract
+
+We prove that every finite loopless multigraph of maximum degree $D$ whose underlying simple graph has girth at least $38\,688$ has a strong edge coloring with at most $D^2+\lfloor D/2\rfloor^2$ colors. The girth threshold is independent of both $D$ and the edge multiplicities. For $D\ge 5$ we separate ordinary matchings and color their conflict graphs. The main probabilistic step gives five colors for graphs of maximum degree eight and four colors for graphs of maximum degree five at girth at least $19\,344$. We analyze successive greedy independent sets on a regular tree and apply the local lemma to paths that could survive all rounds. An integer interval calculation certifies two probability bounds. For $D=4$ we give a separate structural proof. An exchange along a subgraph of maximum degree two provides disjoint sets of possible representatives for odd cycles. A local count in a critical graph then allows all chosen representatives to be colored simultaneously.
